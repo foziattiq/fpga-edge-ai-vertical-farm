@@ -37,9 +37,17 @@ format of every data file, is documented here instead.
 | `bench_gru.py` | GRU forecasting latency |
 | `bench_fuzzy.py` | Fuzzy inference latency |
 | `run_controller.sh` | Service launcher |
+| `esp32/env_node/env_node.ino` | Sensing node firmware: DHT22, BH1750, DS18B20 and CO2 sampling, MQTT publishing, Wi-Fi failover, OTA |
+| `esp32/frame_node/frame_node.ino` | Frame node firmware: relay control for the ventilation fan and nutrient pump, plus the earlier frame-mounted DHT22 series |
 
-`run_controller.sh` reads `MQTT_USER` and `MQTT_PASS` from the environment. No
-credentials are stored in this repository; set your own before running.
+The two ESP32 sketches are the firmware that produced the environmental series and
+switched the actuators, so the sampling cadence and the relay behaviour behind the
+energy figures are both here rather than described second hand.
+
+No credentials are stored in this repository. `run_controller.sh` reads `MQTT_USER`
+and `MQTT_PASS` from the environment. Each ESP32 sketch includes a `secrets.h` that
+is not published; copy the `secrets.h.example` beside it, fill in your own Wi-Fi,
+MQTT and OTA values, and rename it to `secrets.h` before building.
 
 ## data/environmental/
 

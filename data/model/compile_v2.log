@@ -1,0 +1,13 @@
+[UNILOG][INFO] Compile mode: dpu
+[UNILOG][INFO] Debug mode: null
+[UNILOG][INFO] Target architecture: DPUCZDX8G_ISA1_B4096_0101000016010407
+[UNILOG][INFO] Graph name: DetectionModel, with op num: 448
+[UNILOG][INFO] Begin to compile...
+[UNILOG][INFO] Total device subgraph number 5, DPU subgraph number 1
+[UNILOG][INFO] Compile done.
+[UNILOG][INFO] The meta json is saved to "/workspace/compiled_v2/meta.json"
+[UNILOG][INFO] The compiled xmodel is saved to "/workspace/compiled_v2/cotton_yolo_v2.xmodel"
+[UNILOG][INFO] The compiled xmodel's md5sum is 37859ae0954fe7c071ae297410be34f4, and has been saved to "/workspace/compiled_v2/md5sum.txt"
+**************************************************
+* VITIS_AI Compilation - Xilinx Inc.
+**************************************************

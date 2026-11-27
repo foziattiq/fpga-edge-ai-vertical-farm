@@ -1,0 +1,8 @@
+{
+    "lib": "libvart-dpu-runner.so",
+    "filename": "cotton_yolo_v2.xmodel",
+    "kernel": [
+        "subgraph_DetectionModel__DetectionModel_C3_model__C3_13__Conv_cv1__Conv2d_conv__input_201"
+    ],
+    "target": "DPUCZDX8G_ISA1_B4096_0101000016010407"
+}

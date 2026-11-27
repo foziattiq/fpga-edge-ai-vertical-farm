@@ -1,0 +1,19 @@
+task,split,model,variable,n,MAE,RMSE,R2,skill_vs_persistence,RMSE_sd_seeds,seeds
+air_temp_humidity,test,Persistence,temp,2925.0,0.265,0.2938,0.9791,0.0,,
+air_temp_humidity,test,Persistence,hum,2925.0,0.4309,0.5221,0.9916,0.0,,
+air_temp_humidity,test,Linear regression,temp,2925.0,0.1019,0.1223,0.9964,0.8267,,
+air_temp_humidity,test,Linear regression,hum,2925.0,0.2415,0.3317,0.9966,0.5964,,
+air_temp_humidity,test,LSTM-64,temp,2925.0,0.167,0.2004,0.9902,0.5333,0.012,3.0
+air_temp_humidity,test,LSTM-64,hum,2925.0,0.3213,0.4267,0.9943,0.3205,0.0559,3.0
+air_temp_humidity,test,GRU-32,temp,2925.0,0.195,0.2293,0.9872,0.3907,0.0053,3.0
+air_temp_humidity,test,GRU-32,hum,2925.0,0.322,0.423,0.9945,0.343,0.0124,3.0
+air_temp_humidity,test,GRU-64,temp,2925.0,0.1952,0.2314,0.987,0.3787,0.0099,3.0
+air_temp_humidity,test,GRU-64,hum,2925.0,0.3144,0.4206,0.9945,0.3489,0.0237,3.0
+air_temp_humidity,test,GRU-128,temp,2925.0,0.1402,0.1691,0.993,0.6654,0.017,3.0
+air_temp_humidity,test,GRU-128,hum,2925.0,0.3142,0.4215,0.9945,0.347,0.0178,3.0
+nutrient_temp,test,Persistence,nut,1319.0,0.0445,0.0521,0.9839,0.0,,
+nutrient_temp,test,Linear regression,nut,1319.0,0.0935,0.128,0.9026,-5.0377,,
+nutrient_temp,test,LSTM-64,nut,1319.0,0.0546,0.0726,0.9676,-1.009,0.0138,3.0
+nutrient_temp,test,GRU-32,nut,1319.0,0.1701,0.1895,0.662,-19.9459,0.1447,3.0
+nutrient_temp,test,GRU-64,nut,1319.0,0.1222,0.1349,0.8611,-7.6051,0.0718,3.0
+nutrient_temp,test,GRU-128,nut,1319.0,0.0992,0.1232,0.8935,-5.5984,0.0523,3.0

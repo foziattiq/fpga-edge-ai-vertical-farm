@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the associated article."
+title: "FPGA-Based Localized Edge-AI Infrastructure for Closed-Loop Automation in Controlled-Environment Agriculture"
+authors:
+  - family-names: Hajano
+    given-names: Fozia
+    affiliation: "Department of Electronics Engineering, University of Sindh, Jamshoro, Pakistan"
+  - family-names: Kalhoro
+    given-names: Arbab Nighat
+    affiliation: "Department of Electronics Engineering, Mehran University of Engineering & Technology, Jamshoro, Pakistan"
+  - family-names: Memon
+    given-names: Farida
+    affiliation: "Department of Electronics Engineering, Mehran University of Engineering & Technology, Jamshoro, Pakistan"
+license: MIT

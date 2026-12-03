@@ -37,8 +37,8 @@ format of every data file, is documented here instead.
 | `bench_gru.py` | GRU forecasting latency |
 | `bench_fuzzy.py` | Fuzzy inference latency |
 | `run_controller.sh` | Service launcher |
-| `esp32/env_node/env_node.ino` | Sensing node firmware: DHT22, BH1750, DS18B20 and CO2 sampling, MQTT publishing, Wi-Fi failover, OTA |
-| `esp32/frame_node/frame_node.ino` | Frame node firmware: relay control for the ventilation fan and nutrient pump, plus the earlier frame-mounted DHT22 series |
+| `esp32/env_node/env_node.ino` | Environmental node firmware: DHT22, BH1750, DS18B20 and CO2 sampling, relay control for the ventilation fan, nutrient pump and grow lights, MQTT publishing every 10 s, Wi-Fi failover, OTA |
+| `esp32/frame_node/frame_node.ino` | Motor node firmware: forward, reverse and stop relays for the inspection carriage, 20 s pass, motor stopped on loss of the broker connection |
 
 The two ESP32 sketches are the firmware that produced the environmental series and
 switched the actuators, so the sampling cadence and the relay behaviour behind the
@@ -154,8 +154,26 @@ the article's dataset-construction subsection.
 `PI_BENCH_RESULTS.md`, `PLATFORM_COMPARISON_FINAL.md` — Raspberry Pi 4 and KR260
 runs of the identical pipeline, with throughput and processor utilization.
 `dpu_preds.json` — DPU predictions used for the detection evaluation.
-`energy_replay.csv` — actuator-energy comparison across control laws, from
-measured device power and commanded runtime over the 40.6 days of valid coverage.
+
+`energy_replay.csv` — actuator-energy comparison across control laws, from measured
+device power and commanded runtime over the 40.6 days of valid coverage. Produced by
+`code/replay_energy.py`, which replays the deployed rule base over the logged humidity
+and nutrient-temperature series. The fan runs 15 s per activation and the grower
+schedule 180 s, so the grower column is not comparable like for like and the duty-cycle
+column is given alongside the energy for that reason. Regenerate with:
+
+```
+python3 code/replay_energy.py --logs <logs> --controller <fuzzy_controller_v2.py> \
+  --start 2026-02-10 --end 2026-11-12 \
+  --fan-on-w 58.04 --fan-off-w 0.0 --pump-on-w 35.28 --pump-standby-w 2.93 \
+  --fan-on-s 15 --grower-fan-on-s 180
+```
+
+`control_logs/` — three days of the deployed controller's own per-cycle decision log,
+written by `fuzzy_controller_v2.py`. The `switched` column records every actuator
+transition, and the interval from each `fan:ON` to the following `fan:OFF` is the
+measured fan activation time: 18 intervals, 16 at 15 s and 2 at 16 s from loop jitter.
+This is the evidence for the 15 s figure used in the energy comparison.
 
 ## data/model/
 

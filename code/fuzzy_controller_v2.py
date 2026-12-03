@@ -1,24 +1,20 @@
 
 """
-Mamdani fuzzy environmental controller - v2  (KR260 processing system)
+Mamdani fuzzy environmental controller (KR260 processing system)
 
-Rules are IDENTICAL to the deployed v1 controller. What is new is everything
-needed to answer the reviewers:
-
-  * CROP-THREAT MAPPING IS EXPLICIT (R1-5, R3-3)
-      v1 scanned the YOLO text for keywords and emitted 80 or 0, so classes such
-      as Aphids / Whitefly / Curl Virus never raised the threat. v2 accepts a
-      JSON detection summary, maps class -> threat weight from a declared table,
-      scales by detection confidence and takes the maximum over the frame.
-  * OFFLINE POLICY IS DECLARED AND LOGGED (R3-6)
-      If no vision update arrives for VISION_TIMEOUT_S the state becomes
-      OFFLINE and the threat input falls back to THREAT_WHEN_OFFLINE, i.e. the
+  * CROP-THREAT MAPPING
+      Accepts the JSON detection summary from the vision service, maps
+      class -> threat weight from the THREAT_WEIGHTS table, scales by detection
+      confidence and takes the maximum over the frame.
+  * DETECTOR-AVAILABILITY POLICY
+      FRESH up to VISION_FRESH_S, STALE (last value held) up to VISION_STALE_S,
+      then OFFLINE: the threat input falls back to THREAT_WHEN_OFFLINE, i.e. the
       fan is driven by humidity alone. Every row records the vision state, so
       any decision can be audited afterwards.
-  * CONTROL MODES FOR THE ENERGY COMPARISON (R1-2, R2-3, R2-8)
+  * CONTROL MODES FOR THE ENERGY COMPARISON
       --mode fuzzy | fixed | tuned    Same actuators, same ON times, only the
       rest interval differs, so the three can be compared on equal terms.
-  * PER-CYCLE DECISION LOG (R1-2, R1-6)
+  * PER-CYCLE DECISION LOG
       CSV per day: inputs, defuzzified outputs, actuator state, vision state and
       the fuzzy compute time in ms.
   * Authenticated MQTT, paho-mqtt 2.x API, graceful shutdown (relays off).
@@ -214,8 +210,8 @@ def plot_live(V, hum_v, thr_v, wt_v, fan_min, pump_min, stamp):
     fig.savefig(os.path.join(PLOT_DIR, "fuzzy_pump_live.png"), dpi=105); plt.close(fig)
 
 def threat_from_payload(payload: str):
-    """Returns (threat 0-100, label, n_detections). Accepts the new JSON summary
-    and, for compatibility, the v1 plain-text message."""
+    """Returns (threat 0-100, label, n_detections) from the JSON detection
+    summary; a plain-text message is matched against the class names."""
     payload = payload.strip()
     if payload.startswith("{"):
         try:

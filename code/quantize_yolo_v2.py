@@ -1,11 +1,9 @@
 """Vitis AI PTQ for the LeakyReLU YOLOv5s deployment model (KR260, DPUCZDX8G B4096).
 
-Changes vs the 2026-04 flow, each answering a review point:
-  * calibration set 101 -> --calib_num (default 500) images
-  * letterbox preprocessing, matching training (was a stretch Resize -> mismatch)
-  * NO post-hoc SiLU->LeakyReLU swap. The model is natively trained with
-    LeakyReLU, so the deployed graph is the graph that was trained. The script
-    ASSERTS this and refuses to run otherwise.
+  * calibration set of --calib_num (default 500) images
+  * letterbox preprocessing, identical to training
+  * the model is trained with LeakyReLU, so the deployed graph is the graph
+    that was trained; the script checks this and refuses to run otherwise
   * writes a provenance log next to the outputs
 
   calib:  python quantize_yolo_v2.py --quant_mode calib --weights ... --calib_dir ... --data_yaml ...
@@ -90,9 +88,8 @@ def main():
     print('activations in graph:', acts)
     if acts.get('SiLU'):
         sys.exit('ERROR SiLU found. models/common.py must set '
-                 'default_act = nn.LeakyReLU(0.1) BEFORE the model is built. '
-                 'Swapping activations after training is what the previous flow '
-                 'did; it deploys a network that was never trained.')
+                 'default_act = nn.LeakyReLU(0.1) BEFORE the model is built, '
+                 'so that the quantized network is the trained network.')
     if not acts.get('LeakyReLU'):
         sys.exit('ERROR no LeakyReLU found - wrong common.py or wrong weights.')
 

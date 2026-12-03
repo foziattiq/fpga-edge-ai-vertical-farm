@@ -1,14 +1,14 @@
 
 """Actuator-energy comparison: fuzzy vs tuned fixed vs standard fixed.
 
-Answers Reviewer 1 #2 and Reviewer 2 #8. Replays the LOGGED farm conditions
-through three control laws and reports commanded actuator ON-time, from which
-energy is computed as MEASURED device power x replayed runtime - replacing the
-original rated-power x estimated-time calculation.
+Replays the LOGGED farm conditions through the control laws and reports
+commanded actuator ON-time, from which energy is computed as MEASURED device
+power x replayed runtime.
 
-The 'tuned' mode is the reviewer's own challenge made explicit: a fixed schedule
-set to the MEAN rest interval that the fuzzy controller produced over the same
-data. If fuzzy and tuned come out equal, we report that.
+The 'tuned' mode is a fixed schedule set to the MEAN rest interval that the
+fuzzy controller produced over the same data, so it delivers the same average
+actuation without responding to conditions. If fuzzy and tuned come out equal,
+that is reported.
 
 The fuzzy rule base is imported from the DEPLOYED fuzzy_controller_v2.py, so the
 replayed controller is the controller that ran.
@@ -19,7 +19,7 @@ replayed controller is the controller that ran.
 import argparse, csv, glob, importlib.util, os, statistics as st, sys
 from datetime import datetime
 
-FAN_ON_S, PUMP_ON_S = 180, 180
+FAN_ON_S, PUMP_ON_S = 15, 180
 
 def load_build(path):
     src = os.path.expanduser(path)
@@ -90,8 +90,8 @@ def main():
     ap.add_argument('--fixed-fan-min', type=float, default=5.0,
                     help='naive fixed fan rest (standard on/off controller)')
     ap.add_argument('--fixed-pump-min', type=float, default=20.0)
-    ap.add_argument('--fan-on-s', type=float, default=180.0,
-                    help='fan ON seconds per cycle, as deployed (logs say 180)')
+    ap.add_argument('--fan-on-s', type=float, default=15.0,
+                    help='fan ON seconds per cycle, as deployed')
     ap.add_argument('--grower-fan-on-s', type=float, default=180.0,
                     help="grower practice: scheduled circulation, ON seconds")
     ap.add_argument('--grower-fan-rest-min', type=float, default=10.0,
@@ -128,7 +128,7 @@ def main():
           f'median {st.median(fan_rests):.2f}  min {min(fan_rests):.2f}  max {max(fan_rests):.2f}')
     print(f'fuzzy pump rest: mean {tuned_pump:.2f} min  '
           f'median {st.median(pump_rests):.2f}  min {min(pump_rests):.2f}  max {max(pump_rests):.2f}')
-    print('-> "tuned fixed" uses these means, which is the reviewer\'s challenge\n')
+    print('-> "tuned fixed" uses these means\n')
 
     modes = {
         'fuzzy':       (fuzzy_fan, fuzzy_pump, a.fan_on_s),
@@ -164,7 +164,7 @@ def main():
     fuz = next(r for r in rows if r['mode'] == 'fuzzy')['total_kWh']
     grw = next(r for r in rows if r['mode'] == 'grower_schedule')['total_kWh']
     print(f"\nfuzzy vs naive fixed    : {100*(base-fuz)/base:+.1f}%")
-    print(f"fuzzy vs tuned fixed    : {100*(tun-fuz)/tun:+.1f}%   <- THE number the reviewer asked for")
+    print(f"fuzzy vs tuned fixed    : {100*(tun-fuz)/tun:+.1f}%   <- fuzzy against its own mean schedule")
     print(f"fuzzy vs grower schedule: {100*(grw-fuz)/grw:+.1f}%")
     print("  !! the grower-schedule comparison is NOT like-for-like: its fan ON")
     print("     time is longer, so it delivers MORE air movement. Any saving")

@@ -1,5 +1,5 @@
 # KR260 vs Raspberry Pi 4 - heterogeneous concurrency benchmark (FINAL)
-Measured 2026-11-21/22, home bench. Answers Reviewer 2 #2.
+Measured 2026-11-21/22, home bench.
 Raw logs: ./bench_logs (Pi), ./bench_logs_kria (KR260). Per-iteration CSV + summary
 JSON for every phase; platform sampler CSV for every phase.
 

@@ -1,12 +1,3 @@
-
-"""Mamdani fuzzy inference benchmark.
-
-Imports build() from the deployed fuzzy_controller_v2.py when it is present, so
-the benchmarked rule base is byte-identical to the one running on the KR260.
-Falls back to an embedded replica only if that file is absent (it will say so).
-
-  python bench_fuzzy.py --duration 120 --label fuzzy_alone
-"""
 import argparse, csv, json, os, statistics as st, subprocess, sys, time
 import numpy as np
 

@@ -1,12 +1,3 @@
-
-"""YOLOv5s ONNX Runtime latency benchmark (CPU host: Raspberry Pi, laptop, etc).
-
-Mirrors the KR260 deployment pipeline: letterbox to 640x640, BGR->RGB, /255,
-NCHW float32; postprocess = objectness filter + class-wise NMS in NumPy.
-
-  python bench_yolo.py --model ~/best.onnx --images ~/bench_images \
-         --duration 120 --threads 4 --label yolo_alone
-"""
 import argparse, csv, glob, json, os, statistics as st, subprocess, time
 import numpy as np, cv2, onnxruntime as ort
 

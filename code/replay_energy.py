@@ -1,21 +1,3 @@
-
-"""Actuator-energy comparison: fuzzy vs tuned fixed vs standard fixed.
-
-Replays the LOGGED farm conditions through the control laws and reports
-commanded actuator ON-time, from which energy is computed as MEASURED device
-power x replayed runtime.
-
-The 'tuned' mode is a fixed schedule set to the MEAN rest interval that the
-fuzzy controller produced over the same data, so it delivers the same average
-actuation without responding to conditions. If fuzzy and tuned come out equal,
-that is reported.
-
-The fuzzy rule base is imported from the DEPLOYED fuzzy_controller_v2.py, so the
-replayed controller is the controller that ran.
-
-  python3 replay_energy.py --logs ~/Logs --start 2026-02-10 --end 2026-03-12 \
-      --fan-on-w 18.0 --fan-off-w 0.0 --pump-on-w 25.0 --pump-standby-w 1.5
-"""
 import argparse, csv, glob, importlib.util, os, statistics as st, sys
 from datetime import datetime
 
@@ -32,7 +14,6 @@ def load_build(path):
     return m.build
 
 def read_series(d, start, end):
-    """Return [(datetime, value)] sorted, from daily CSVs 'iso,value'."""
     out = []
     for f in sorted(glob.glob(os.path.join(d, '*.csv'))):
         day = os.path.basename(f).rsplit('_', 1)[-1][:10]
@@ -51,8 +32,6 @@ def read_series(d, start, end):
     return out
 
 def simulate(series, on_s, rest_fn, max_gap_s=120):
-    """Duty-cycle state machine over a real timestamp series.
-    Returns (on_seconds, switches, rest_intervals_used, covered_seconds)."""
     on_total, switches, rests, covered = 0.0, 0, [], 0.0
     state, t_change, rest = 'OFF', series[0][0], rest_fn(series[0][1])
     rests.append(rest)

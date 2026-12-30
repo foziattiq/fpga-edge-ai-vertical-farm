@@ -1,0 +1,6 @@
+issued,target_time,status,inference_ms,history,pred_temp,pred_hum,persist_temp,persist_hum
+2026-12-25T23:35:00,2026-12-26T00:05:00,insufficient_history(1/12),0.0,1/12,,,,
+2026-12-25T23:40:00,2026-12-26T00:10:00,insufficient_history(2/12),0.0,2/12,,,,
+2026-12-25T23:45:00,2026-12-26T00:15:00,insufficient_history(3/12),0.0,3/12,,,,
+2026-12-25T23:50:00,2026-12-26T00:20:00,insufficient_history(4/12),0.0,4/12,,,,
+2026-12-25T23:55:00,2026-12-26T00:25:00,insufficient_history(5/12),0.0,5/12,,,,

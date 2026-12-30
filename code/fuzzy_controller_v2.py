@@ -1,31 +1,3 @@
-
-"""
-Mamdani fuzzy environmental controller (KR260 processing system)
-
-  * CROP-THREAT MAPPING
-      Accepts the JSON detection summary from the vision service, maps
-      class -> threat weight from the THREAT_WEIGHTS table, scales by detection
-      confidence and takes the maximum over the frame.
-  * DETECTOR-AVAILABILITY POLICY
-      FRESH up to VISION_FRESH_S, STALE (last value held) up to VISION_STALE_S,
-      then OFFLINE: the threat input falls back to THREAT_WHEN_OFFLINE, i.e. the
-      fan is driven by humidity alone. Every row records the vision state, so
-      any decision can be audited afterwards.
-  * CONTROL MODES FOR THE ENERGY COMPARISON
-      --mode fuzzy | fixed | tuned    Same actuators, same ON times, only the
-      rest interval differs, so the three can be compared on equal terms.
-  * PER-CYCLE DECISION LOG
-      CSV per day: inputs, defuzzified outputs, actuator state, vision state and
-      the fuzzy compute time in ms.
-  * Authenticated MQTT, paho-mqtt 2.x API, graceful shutdown (relays off).
-
-Usage
-  source ~/phd-venv/bin/activate
-  python3 fuzzy_controller_v2.py --mode fuzzy
-  python3 fuzzy_controller_v2.py --mode fixed  --fan-rest 3  --pump-rest 10
-  python3 fuzzy_controller_v2.py --mode tuned  --fan-rest 5.1 --pump-rest 20
-  python3 fuzzy_controller_v2.py --plot-mf          # write membership PNGs and exit
-"""
 import argparse, csv, json, os, signal, sys, threading, time
 from datetime import datetime
 import numpy as np
@@ -61,29 +33,13 @@ PRINT_PERIOD_S      = 5
 PLOT_PERIOD_S       = 0
 
 THREAT_WEIGHTS = {
-    "healthy": 0, "healthy cotton crop": 0, "dead_leaf": 0, "marble": 0,
-    "aphids": 100, "armyworm": 100, "cotton-whitefly": 100, "thrips": 100,
-    "jassid": 100, "cotton leafhopper": 100, "mealybug": 100,
-    "bacterial blight": 100, "xanthomonas campestris pv": 100,
-    "curl virus": 100, "leaf curl": 100, "fusarium wilt": 100,
-    "grey milddew": 100, "grey mildew": 100, "powdery mildew": 100,
-    "leaf spot": 100, "target spot on leaf": 100, "sooty mold": 100,
-    "verticillium wilt": 100, "potassium deficiency": 60,
+    "healthy": 0,
+    "aphids": 100, "armyworm": 100, "bacterial blight": 100,
+    "fusarium wilt": 100, "grey mildew": 100, "leaf curl": 100,
+    "leaf spot": 100, "powdery mildew": 100, "whitefly": 100,
 }
 
 def vpd_kpa(t_air_c, rh_pct, leaf_offset_c=0.0):
-    """Vapour-pressure deficit in kPa (Tetens equation).
-
-    VPD is the standard horticultural driver of transpiration: the same RH means
-    very different evaporative demand at 20 C and at 30 C, so commercial climate
-    control targets VPD rather than RH alone. It is LOGGED ONLY here - the
-    deployed fan rule still uses RH, exactly as in the evaluated system - but it
-    gives an agronomically meaningful variable for the dashboard and the basis
-    for VPD-driven rules in future work.
-
-    leaf_offset_c lets leaf temperature be offset from air temperature (leaves
-    are typically 1-2 C cooler than air under transpiration); 0 = air VPD.
-    """
     if t_air_c is None or rh_pct is None:
         return None
     t_leaf = t_air_c + leaf_offset_c
@@ -93,7 +49,6 @@ def vpd_kpa(t_air_c, rh_pct, leaf_offset_c=0.0):
     return round(float(svp_leaf - avp), 3)
 
 def vpd_band(v):
-    """Common horticultural guidance bands for vegetative/fruiting crops."""
     if v is None:  return "n/a"
     if v < 0.4:    return "too_low_disease_risk"
     if v < 0.8:    return "low_propagation"
@@ -210,8 +165,6 @@ def plot_live(V, hum_v, thr_v, wt_v, fan_min, pump_min, stamp):
     fig.savefig(os.path.join(PLOT_DIR, "fuzzy_pump_live.png"), dpi=105); plt.close(fig)
 
 def threat_from_payload(payload: str):
-    """Returns (threat 0-100, label, n_detections) from the JSON detection
-    summary; a plain-text message is matched against the class names."""
     payload = payload.strip()
     if payload.startswith("{"):
         try:
@@ -405,8 +358,6 @@ class Controller:
         print(bar)
 
     def maybe_plot(self, threat_in):
-        """Redraw the live inference plots in a worker thread so the 1 s control
-        loop is never delayed by matplotlib."""
         if self.plotting: return
         due = PLOT_PERIOD_S and (time.time() - self.last_plot >= PLOT_PERIOD_S)
         if not (due or self.plot_request): return

@@ -1,14 +1,3 @@
-"""Vitis AI PTQ for the LeakyReLU YOLOv5s deployment model (KR260, DPUCZDX8G B4096).
-
-  * calibration set of --calib_num (default 500) images
-  * letterbox preprocessing, identical to training
-  * the model is trained with LeakyReLU, so the deployed graph is the graph
-    that was trained; the script checks this and refuses to run otherwise
-  * writes a provenance log next to the outputs
-
-  calib:  python quantize_yolo_v2.py --quant_mode calib --weights ... --calib_dir ... --data_yaml ...
-  test :  python quantize_yolo_v2.py --quant_mode test  --weights ... --calib_dir ... --data_yaml ...
-"""
 import argparse, json, os, pathlib, sys, time, types
 import numpy as np
 import torch, yaml, cv2
@@ -21,8 +10,6 @@ from models.yolo import Model
 pathlib.WindowsPath = pathlib.PosixPath
 
 def letterbox(im, new=640, color=(114, 114, 114)):
-    """Identical to the training/val preprocessing. Stretching here would
-    calibrate the quantiser on a distribution the model never sees."""
     h, w = im.shape[:2]
     r = min(new / h, new / w)
     nh, nw = int(round(h * r)), int(round(w * r))
@@ -52,8 +39,6 @@ class CalibDataset(Dataset):
         return torch.from_numpy(np.ascontiguousarray(x))
 
 def patched_detect_forward(self, x):
-    """Return the three raw head convolutions. The anchor decode in Detect is
-    not DPU-mappable; it runs on the ARM cores alongside NMS."""
     return (self.m[0](x[0]), self.m[1](x[1]), self.m[2](x[2]))
 
 def main():

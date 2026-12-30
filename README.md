@@ -9,16 +9,19 @@ processing system.
 Everything reported as "measured" in the associated article is derived from the
 files here.
 
-**Associated article:** submitted to IEEE Access, manuscript ID Access-2026-48867.
+**Associated article:** submitted to IEEE Access, manuscript ID Access-2026-62690
+(revised from Access-2026-48867).
 
 ## Layout
 
 ```
-code/                  controller, quantization and benchmark scripts
+code/                  controller, firmware, quantization and benchmark scripts
+code/analysis/         analyses reported in the article
 data/environmental/    raw sensor time series (zipped)
 data/results/          forecasting and architecture-screening outputs
 data/insitu_images/    48 farm images with annotations
-data/platform/         Raspberry Pi 4 vs KR260 benchmarks, actuator energy
+data/platform/         Raspberry Pi 4 vs KR260 benchmarks, detections, actuator energy
+data/hardware_in_the_loop/  logs of the 6.80 h test with the farm images
 data/model/            compiled INT8 detector and its build logs
 ```
 
@@ -37,12 +40,31 @@ format of every data file, is documented here instead.
 | `bench_gru.py` | GRU forecasting latency |
 | `bench_fuzzy.py` | Fuzzy inference latency |
 | `run_controller.sh` | Service launcher |
-| `esp32/env_node/env_node.ino` | Environmental node firmware: DHT22, BH1750, DS18B20 and CO2 sampling, relay control for the ventilation fan, nutrient pump and grow lights, MQTT publishing every 10 s, Wi-Fi failover, OTA |
-| `esp32/frame_node/frame_node.ino` | Motor node firmware: forward, reverse and stop relays for the inspection carriage, 20 s pass, motor stopped on loss of the broker connection |
+| `analysis/farm_image_scores.py` | False positives and false negatives of the INT8 detector on the 48 farm images |
+| `analysis/hil_fan_decisions.py` | Effect of detections on fan rest in the hardware-in-the-loop test |
+| `analysis/sensitivity_delay.py` | Membership-function sensitivity, delayed and event-triggered inputs, false-data bounds |
+| `esp32/env_node_v1/env_node_v1.ino` | Environmental node, first version: DHT22, BH1750, DS18B20 and CO2 sampling, relays for the fan, nutrient pump and grow lights |
+| `esp32/frame_node_v1/frame_node_v1.ino` | Motor node, first version: forward, reverse and brake relays for the inspection carriage, and a DHT22 on GPIO 14 |
+| `esp32/env_node/env_node.ino` | Environmental node, second version for the ESP32-S3: MQTT login, relay acknowledgments, sensor recovery, Wi-Fi failover, OTA |
+| `esp32/frame_node/frame_node.ino` | Motor node, second version: hardware-timer stop, stop on loss of the broker connection, acknowledgments; no DHT22 |
+| `esp32/env_node_fallback/env_node_fallback.ino` | Environmental node, current version: second version plus a local schedule for loss of the KR260 and a limit on ON time |
 
-The two ESP32 sketches are the firmware that produced the environmental series and
-switched the actuators, so the sampling cadence and the relay behaviour behind the
-energy figures are both here rather than described second hand.
+The `_v1` sketches are the firmware of the operating period, which ended on 12 November
+2026, and produced the `location_1` and `location_2` series. The second versions date
+from November 2026 and the fallback version from December 2026. Every node version with
+sensors publishes them every 10 s, and the actuator command topics are the same throughout.
+
+`env_node_fallback.ino` starts the fan and pump without the KR260 when the link is lost
+for 60 s or no command arrives for 15 min. Switch off their supply before working on them.
+
+Run the analysis scripts from the repository root. They need NumPy, pandas and
+scikit-fuzzy, and read the files under `data/`:
+
+```
+python3 code/analysis/farm_image_scores.py
+python3 code/analysis/hil_fan_decisions.py
+python3 code/analysis/sensitivity_delay.py
+```
 
 No credentials are stored in this repository. `run_controller.sh` reads `MQTT_USER`
 and `MQTT_PASS` from the environment. Each ESP32 sketch includes a `secrets.h` that
@@ -59,7 +81,7 @@ timestamp,source,value
 ```
 
 `timestamp` is local time, Pakistan Standard Time, UTC+05:00, with no daylight
-saving. `source` says which installation produced the reading. `value` is degrees
+saving. `source` says which sensor position produced the reading. `value` is degrees
 Celsius for `temp` and `nutrient_temp`, percent relative humidity for `humidity`,
 ppm for `co2`, lux for `lux`.
 
@@ -91,8 +113,9 @@ pump rule. It spans 276 calendar days and carries 345,780 humidity samples and
 intervals longer than 120 s leaves 40.6 days of continuous valid coverage, which
 is the basis of every actuator-energy figure in the article.
 
-`location_1` is a second installation logging temperature and humidity, giving
-52.5 days of valid coverage over 107 logging days.
+`location_1` is the DHT22 on the motor node, about 0.6 m from the environmental node.
+It logged temperature and humidity, giving 52.5 days of valid coverage over 107
+logging days.
 
 `frame_mounted` is the earlier frame-mounted DHT22 sensor from the first months of
 the deployment, giving 27.4 days of valid coverage over 66 logging days. It
@@ -154,6 +177,8 @@ the article's dataset-construction subsection.
 `PI_BENCH_RESULTS.md`, `PLATFORM_COMPARISON_FINAL.md` — Raspberry Pi 4 and KR260
 runs of the identical pipeline, with throughput and processor utilization.
 `dpu_preds.json` — DPU predictions used for the detection evaluation.
+`dpu_preds_farm.json` — DPU predictions of the same INT8 model on the 48 farm images.
+Each box is `x1, y1, x2, y2, confidence, class`, in pixels of the 640 × 640 image.
 
 `energy_replay.csv` — actuator-energy comparison across control laws, from measured
 device power and commanded runtime over the 40.6 days of valid coverage. Produced by
@@ -174,6 +199,17 @@ written by `fuzzy_controller_v2.py`. The `switched` column records every actuato
 transition, and the interval from each `fan:ON` to the following `fan:OFF` is the
 measured fan activation time: 18 intervals, 16 at 15 s and 2 at 16 s from loop jitter.
 This is the evidence for the 15 s figure used in the energy comparison.
+
+## data/hardware_in_the_loop/
+
+Logs of the test of 25 to 26 December 2026. The 48 farm images were read from storage on
+the KR260, each for 510 s in a fixed random order, and passed through the deployed INT8
+detector, while the installed sensors, fan and pump ran under the controller.
+
+`detections.csv` — detector output: `ts, photo_no, photo, fps, n_det, detections`.
+`control_*.csv` — controller log, one row every 10 s and one at each switch. The rows after
+the last detection belong to normal operation without a detector.
+`forecast_*.csv` — forecasts issued every 300 s, with the persistence values.
 
 ## data/model/
 

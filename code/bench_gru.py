@@ -1,8 +1,3 @@
-
-"""NumPy GRU forecast-stage benchmark. Same forward pass as gru_forecast_service.py.
-
-  python bench_gru.py --model-dir ~/deploy --duration 120 --label gru_alone
-"""
 import argparse, csv, json, os, statistics as st, subprocess, time
 import numpy as np
 

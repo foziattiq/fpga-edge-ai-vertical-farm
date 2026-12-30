@@ -1,19 +1,3 @@
-
-"""YOLOv5s DPU latency benchmark for the KR260 (DPUCZDX8G B4096).
-
-Deliberately mirrors bench_yolo.py on the Raspberry Pi: identical letterbox
-preprocessing, identical class-wise NMS, identical timing split and CSV layout,
-so the two platforms drop into one table. The only difference is where the
-convolutions execute - DPU fabric here, ARM CPU there.
-
-NOTE on comparability: the Pi's ONNX graph performs the anchor decode inside
-the model, so its 'infer' includes it. The DPU emits the three raw head feature
-maps and the decode runs on the ARM cores, so it is counted in 'post' here.
-TOTAL latency is therefore the apples-to-apples figure between platforms.
-
-  sudo -E env PATH=$PATH python3 bench_dpu.py --xmodel ~/cotton_yolo_v2.xmodel \
-       --images ~/bench_images --duration 120 --label alone
-"""
 import argparse, csv, glob, json, os, statistics as st, subprocess, time
 import numpy as np, cv2, xir, vart
 
@@ -67,7 +51,6 @@ def sigmoid(x):
     return 1.0 / (1.0 + np.exp(-x))
 
 def decode(outs, nc, conf_thr):
-    """outs: list of three [1,H,W,3*(5+nc)] arrays, order P3,P4,P5."""
     rows = []
     for li, o in enumerate(outs):
         _, H, W, _ = o.shape
